@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://docs.google.com; style-src 'unsafe-inline'; img-src data:; connect-src https://drive.google.com https://drive.usercontent.google.com https://docs.google.com https://*.googleusercontent.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>GNG Social Media Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --navy: #101a31;
+      --accent: #635bff;
+      --accent-dark: #4f46e5;
+      --teal: #0f9f8f;
+      --warning: #b45309;
+      --warning-bg: #fff7ed;
+      --shadow: 0 10px 30px rgba(30, 41, 59, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button, a, select { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 24px clamp(18px, 4vw, 52px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #7c73ff, #4f46e5);
+      box-shadow: 0 8px 22px rgba(99, 91, 255, .28);
+      font-weight: 850;
+      letter-spacing: -.04em;
+      font-size: 18px;
+    }
+    .topbar h1 { margin: 0; font-size: clamp(20px, 2.5vw, 28px); letter-spacing: -.035em; }
+    .topbar p { margin: 3px 0 0; color: #aebad0; font-size: 13px; }
+    .private-badge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.07);
+      color: #dce4f2;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .private-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+    .tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 clamp(18px, 4vw, 52px);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 16px 14px 13px;
+      border-bottom: 3px solid transparent;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active { color: var(--accent-dark); border-bottom-color: var(--accent); }
+    .tab[data-view="emails"].active { color: #0f766e; border-bottom-color: #0d9488; }
+    .tab[data-view="ai"].active { color: #c2410c; border-bottom-color: #ea580c; }
+    .tab[data-view="emails"] .tab-count { background: #e6f7f3; color: #0f766e; }
+    .tab[data-view="ai"] .tab-count { background: #fff1e7; color: #c2410c; }
+    .tab-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 11px;
+    }
+    main { width: min(1500px, 100%); margin: 0 auto; padding: 26px clamp(16px, 3.5vw, 42px) 42px; }
+    .rule-note {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #eef2ff;
+      border: 1px solid #dfe4ff;
+      color: #3730a3;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .rule-note strong { color: #312e81; }
+    .info-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dfe4ff;
+      font-weight: 800;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-wrap { position: relative; flex: 1 1 240px; min-width: min(100%, 200px); }
+    .toolbar .select { width: auto; flex: 1 1 155px; min-width: 140px; max-width: 210px; }
+    .toolbar .button { flex: 0 0 auto; }
+    .search-wrap::before {
+      content: "⌕";
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-53%);
+      color: #94a3b8;
+      font-size: 22px;
+      pointer-events: none;
+    }
+    .search, .select {
+      width: 100%;
+      min-height: 43px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search { padding: 10px 14px 10px 40px; }
+    .select { padding: 9px 34px 9px 12px; }
+    .search:focus, .select:focus { border-color: #a5b4fc; box-shadow: 0 0 0 3px rgba(99,91,255,.12); }
+    .button {
+      min-height: 43px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: #334155;
+      padding: 9px 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .button:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .button.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .button.primary:hover { background: #1e293b; }
+    .sync-status { display: flex; align-items: center; gap: 7px; margin: -6px 0 14px; color: #64748b; font-size: 12px; }
+    .sync-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #94a3b8; }
+    .sync-status.loading .sync-dot { background: #f59e0b; animation: sync-pulse 1s infinite alternate; }
+    .sync-status.success { color: #047857; }
+    .sync-status.success .sync-dot { background: #10b981; }
+    .sync-status.offline { color: #64748b; }
+    .sync-status.offline .sync-dot { background: #94a3b8; }
+    #refresh-button:disabled { cursor: wait; opacity: .65; }
+    @keyframes sync-pulse { to { opacity: .35; } }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-bottom: 18px; }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 3px 10px rgba(30,41,59,.03);
+    }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-value { margin-top: 3px; font-size: 24px; line-height: 1.1; font-weight: 800; letter-spacing: -.04em; }
+    .stat-detail { color: #94a3b8; font-size: 11px; margin-top: 3px; }
+    .stat:nth-child(1) { background: #f8f4ff; border-color: #ddd0fe; border-top: 3px solid #7c3aed; }
+    .stat:nth-child(1) .stat-value { color: #6d28d9; }
+    .stat:nth-child(2) { background: #eff6ff; border-color: #bfdbfe; border-top: 3px solid #2563eb; }
+    .stat:nth-child(2) .stat-value { color: #1d4ed8; }
+    .stat:nth-child(3) { background: #f0fdfa; border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .stat:nth-child(3) .stat-value { color: #0f766e; }
+    .stat:nth-child(4) { background: #fff8ed; border-color: #fed7aa; border-top: 3px solid #ea580c; }
+    .stat:nth-child(4) .stat-value { color: #c2410c; }
+    .results-line { color: var(--muted); margin: 0 0 12px; font-size: 13px; }
+    .brand-card {
+      --brand-color: #635bff;
+      --brand-deep: #4338ca;
+      --brand-soft: #f7f7ff;
+      --brand-border: #dddafe;
+      --brand-header: #ecebff;
+      background: var(--brand-soft);
+      border: 2px solid var(--brand-border);
+      border-top: 4px solid var(--brand-color);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .brand-tone-1 { --brand-color: #7c3aed; --brand-deep: #5b21b6; --brand-soft: #eee7ff; --brand-border: #a78bfa; --brand-header: #7c3aed; }
+    .brand-tone-2 { --brand-color: #059669; --brand-deep: #047857; --brand-soft: #e3f8ec; --brand-border: #34d399; --brand-header: #059669; }
+    .brand-tone-3 { --brand-color: #ea580c; --brand-deep: #c2410c; --brand-soft: #ffeddc; --brand-border: #fb923c; --brand-header: #ea580c; }
+    .brand-tone-4 { --brand-color: #0d9488; --brand-deep: #0f766e; --brand-soft: #dcf7f3; --brand-border: #2dd4bf; --brand-header: #0d9488; }
+    .brand-tone-5 { --brand-color: #e11d48; --brand-deep: #be123c; --brand-soft: #ffe4ea; --brand-border: #fb7185; --brand-header: #e11d48; }
+    .brand-tone-6 { --brand-color: #65a30d; --brand-deep: #4d7c0f; --brand-soft: #eff9d8; --brand-border: #a3e635; --brand-header: #65a30d; }
+    .brand-tone-7 { --brand-color: #2563eb; --brand-deep: #1d4ed8; --brand-soft: #e2efff; --brand-border: #60a5fa; --brand-header: #2563eb; }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 11px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--brand-deep);
+      background: linear-gradient(135deg, var(--brand-color), var(--brand-deep));
+    }
+    .brand-number {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--brand-deep);
+      box-shadow: 0 4px 10px rgba(15,23,42,.18);
+      font-weight: 850;
+      font-size: 13px;
+    }
+    .brand-heading { min-width: 0; }
+    .brand-heading h2 { margin: 0; color: #fff; font-size: 18px; letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(15,23,42,.18); }
+    .brand-heading p { margin: 3px 0 0; color: #64748b; font-size: 12px; }
+    .brand-primary { margin-left: auto; text-align: right; flex: 0 1 370px; width: 370px; min-width: 0; max-width: 100%; background: rgba(255,255,255,.95); border: 1px solid rgba(255,255,255,.7); border-radius: 10px; padding: 7px 10px; }
+    .brand-primary-label { display: block; color: var(--brand-deep); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 800; }
+    .brand-primary .email-line { display: flex; flex-wrap: nowrap; align-items: center; width: 100%; gap: 7px; }
+    .brand-primary .email-text { flex: 1 1 auto; min-width: 0; color: var(--brand-deep); font-size: 15px; font-weight: 850; }
+    .brand-primary .copy-mini { flex: 0 0 auto; }
+    .brand-primary .copy-mini { background: var(--brand-color); color: #fff; }
+    .brand-primary .copy-mini:hover { background: var(--brand-deep); }
+    .email-line { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+    .email-text { font-weight: 700; overflow-wrap: anywhere; }
+    .copy-mini {
+      border: 0;
+      background: #f1f5f9;
+      color: #64748b;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .copy-mini:hover { background: #e2e8f0; color: #334155; }
+    .brand-body { padding: 12px 14px 14px; }
+    .email-group { padding: 11px 12px; border: 1px solid var(--brand-border, var(--line)); border-radius: 12px; margin-bottom: 10px; background: rgba(255,255,255,.74); }
+    .email-group:last-child { margin-bottom: 0; }
+    .email-group-header {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--brand-border, #dbe3ee);
+    }
+    .email-symbol {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--brand-color, #0d9488);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .email-group-main { min-width: 0; flex: 1; }
+    .email-group-title { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; min-width: 0; }
+    .email-group-title .email-text { flex: 1 1 auto; min-width: 0; color: var(--brand-deep, #172033); font-size: 16px; font-weight: 850; }
+    .email-group .copy-mini { background: var(--brand-header, #f1f5f9); color: var(--brand-deep, #475569); }
+    .email-group .icon-button { color: var(--brand-color); border-color: var(--brand-border); }
+    .email-group-header > .badge { margin-left: auto; }
+    .email-group-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      line-height: 1.4;
+      font-weight: 800;
+      letter-spacing: .015em;
+      white-space: nowrap;
+    }
+    .badge.primary-email { background: #e6f7f3; color: #0f766e; }
+    .badge.separate-email { background: #fff1f2; color: #be123c; }
+    .badge.confirmed { background: #ecfdf5; color: #047857; }
+    .badge.assumed { background: #fff7ed; color: #b45309; }
+    .badge.separate { background: #eef2ff; color: #4f46e5; }
+    .badge.neutral { background: #f1f5f9; color: #64748b; }
+    .badge.warning { background: #fff7ed; color: #b45309; }
+    .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+    .profile-card {
+      --platform-color: #64748b;
+      --platform-soft: #f8fafc;
+      --platform-border: #e2e8f0;
+      border: 1px solid var(--platform-border);
+      border-top: 3px solid var(--platform-color);
+      border-radius: 10px;
+      background: var(--platform-soft);
+      padding: 8px 9px;
+      min-width: 0;
+      max-width: 100%;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .profile-card.platform-youtube { --platform-color: #dc2626; --platform-soft: #fff1f2; --platform-border: #fecaca; }
+    .profile-card.platform-facebook { --platform-color: #1877f2; --platform-soft: #eff6ff; --platform-border: #bfdbfe; }
+    .profile-card.platform-instagram { --platform-color: #c026d3; --platform-soft: #fdf4ff; --platform-border: #f5d0fe; }
+    .profile-card.platform-threads { --platform-color: #44403c; --platform-soft: #fafaf9; --platform-border: #d6d3d1; }
+    .profile-card.platform-twitter { --platform-color: #0f172a; --platform-soft: #f0f9ff; --platform-border: #bae6fd; }
+    .profile-card.platform-linkedin { --platform-color: #0a66c2; --platform-soft: #ecfeff; --platform-border: #a5f3fc; }
+    .profile-card.platform-whatsapp { --platform-color: #16a34a; --platform-soft: #f0fdf4; --platform-border: #bbf7d0; }
+    .profile-card:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(30,41,59,.07); }
+    .profile-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .platform-icon {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--platform-border);
+      color: var(--platform-color);
+      font-weight: 850;
+      font-size: 12px;
+    }
+    .platform-svg { display: block; width: 20px; height: 20px; }
+    .platform-name { font-weight: 800; font-size: 13px; }
+    .profile-top .badge { margin-left: auto; padding: 2px 5px; font-size: 9px; }
+    .profile-email { background: rgba(255,255,255,.74); border: 1px solid var(--platform-border); border-radius: 8px; padding: 6px 7px; margin-bottom: 6px; }
+    .profile-email-line { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; }
+    .profile-email-text { flex: 1 1 auto; min-width: 0; color: #1e293b; font-size: 13px; line-height: 1.35; font-weight: 850; }
+    .fit-email { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-identity { padding: 0 1px; }
+    .icon-button { width: 25px; height: 25px; flex: 0 0 25px; display: inline-grid; place-items: center; border: 1px solid var(--platform-border, var(--line)); border-radius: 7px; background: rgba(255,255,255,.82); color: var(--platform-color, #64748b); padding: 4px; }
+    .icon-button:hover { background: #fff; color: var(--platform-color, #334155); }
+    .icon-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .username-line { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+    .username-link { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: #172033; text-decoration: none; }
+    .username-link:hover { color: var(--platform-color); text-decoration: underline; }
+    .external-icon { width: 12px; height: 12px; flex: 0 0 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .field-label { display: block; color: #94a3b8; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .username { font-size: 13px; line-height: 1.3; font-weight: 750; overflow-wrap: anywhere; }
+    .secondary { color: var(--muted); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .action-link, .action-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 25px;
+      max-width: 100%;
+      border: 1px solid var(--platform-border);
+      border-radius: 7px;
+      background: rgba(255,255,255,.76);
+      color: #475569;
+      padding: 2px 6px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .action-link { color: var(--platform-color); }
+    .action-link:hover, .action-button:hover { background: #fff; }
+    .profile-card .copy-mini { background: rgba(255,255,255,.72); color: var(--platform-color); padding: 2px 5px; font-size: 10px; }
+    .no-link { color: #94a3b8; font-size: 11px; padding: 2px 0; }
+    .secret-line { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--platform-border, #f1f5f9); }
+    .secret-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px; }
+    .secret-value {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-radius: 6px;
+      background: rgba(255,255,255,.8);
+      color: #334155;
+      padding: 4px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: .02em;
+    }
+    .secret-value[data-visible="true"] { background: #fff7ed; color: #9a3412; overflow-wrap: anywhere; white-space: normal; }
+    .secret-button { border: 1px solid var(--line); background: rgba(255,255,255,.85); color: #64748b; border-radius: 6px; padding: 3px 5px; font-size: 10px; font-weight: 800; }
+    .secret-button:hover { background: #fff; color: #334155; }
+    .secret-source { color: #8b98aa; font-size: 10px; margin-top: 2px; overflow-wrap: anywhere; }
+    .missing-password { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: #94a3b8; font-size: 11px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--platform-border, #f1f5f9); }
+    .link-warning { margin-top: 5px; padding: 4px 6px; border-radius: 7px; background: var(--warning-bg); color: var(--warning); font-size: 11px; overflow-wrap: anywhere; }
+    .source-details { margin-top: 5px; color: #8b98aa; font-size: 10px; }
+    .source-details summary { cursor: pointer; user-select: none; }
+    .source-body { padding: 8px 0 2px; line-height: 1.6; }
+    .source-body pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      border-radius: 8px;
+      padding: 8px;
+      color: #64748b;
+      font: 10px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 6px 0 0;
+    }
+    .email-secret { max-width: 480px; margin: 0 0 10px 39px; }
+    .empty-platforms { color: var(--brand-deep, #64748b); background: rgba(255,255,255,.55); border: 1px dashed var(--brand-border, #cbd5e1); border-radius: 8px; font-size: 12px; padding: 6px 9px; margin-top: 8px; }
+    .empty-brand { padding: 24px 20px; text-align: center; color: var(--brand-deep, #64748b); }
+    .empty-brand strong { display: block; color: var(--brand-deep, #475569); margin-bottom: 4px; }
+    .empty-state { background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 48px 20px; text-align: center; color: var(--muted); }
+    .empty-state h3 { color: #334155; margin: 0 0 6px; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 4px 0 16px; }
+    .section-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.025em; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); }
+    .email-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+    .email-card { background: var(--brand-soft); border: 2px solid var(--brand-border); border-top: 4px solid var(--brand-color); border-radius: 13px; padding: 14px; box-shadow: 0 4px 14px rgba(30,41,59,.06); min-width: 0; }
+    .email-card-main { flex: 1; min-width: 0; }
+    .email-card-main > .email-text { display: block; width: 100%; color: var(--brand-deep); font-size: 17px; line-height: 1.35; font-weight: 850; text-decoration: none; }
+    .email-card-main > .email-text:hover { text-decoration: underline; }
+    .email-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .email-card .copy-mini { background: var(--brand-color); color: #fff; padding: 4px 8px; font-size: 11px; }
+    .email-card .copy-mini:hover { background: var(--brand-deep); }
+    .email-card .usage-list { margin-top: 12px; }
+    .email-card .usage-chip { background: rgba(255,255,255,.78); border-color: var(--brand-border); }
+    .email-card-head { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 9px; }
+    .email-card-head .email-line { flex: 1; flex-wrap: wrap; }
+    .usage-title { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin: 15px 0 8px; }
+    .usage-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .usage-chip { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid #edf2f7; border-radius: 8px; padding: 5px 8px; color: #475569; font-size: 11px; }
+    .usage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--platform-color); }
+    .email-card .secret-line { margin-top: 15px; }
+    .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+    .ai-card { background: #fbf7ff; border: 1px solid #e9d5ff; border-top: 3px solid #9333ea; border-radius: 13px; padding: 16px; box-shadow: 0 4px 14px rgba(147,51,234,.05); }
+    .ai-card-top { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
+    .ai-number { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #9333ea; color: #fff; font-weight: 850; }
+    .ai-card h3 { margin: 0; font-size: 17px; }
+    .ai-card ul { margin: 0; padding-left: 19px; color: #526078; }
+    .ai-card li + li { margin-top: 6px; }
+    .ai-source { color: #a1aab9; font-size: 10px; margin-top: 14px; }
+    footer { border-top: 1px solid var(--line); color: #7c889b; padding: 20px clamp(18px, 4vw, 52px) 28px; font-size: 12px; background: #fff; }
+    footer strong { color: #526078; }
+    .footer-inner { width: min(1500px, 100%); margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #101a31; color: #fff; border-radius: 10px; padding: 10px 15px; box-shadow: 0 12px 30px rgba(15,23,42,.25); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; font-size: 12px; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid rgba(99,91,255,.28); outline-offset: 2px; }
+    @media (max-width: 1050px) {
+      .toolbar .button { flex: 1 1 140px; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 18px; flex-wrap: wrap; }
+      .private-badge { margin-left: 0; }
+      .brand-mark { width: 44px; height: 44px; flex-basis: 44px; }
+      .tabs { padding: 0 10px; }
+      main { padding: 16px 10px 28px; }
+      .search-wrap { flex-basis: 100%; }
+      .toolbar .select { flex: 1 1 140px; min-width: 0; max-width: none; }
+      .toolbar .button { flex: 1 1 130px; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px; }
+      .brand-header { align-items: flex-start; padding: 13px; }
+      .brand-primary { margin-left: 0; text-align: left; width: 100%; flex-basis: 100%; }
+      .brand-body { padding: 10px; }
+      .email-group { padding: 10px; }
+      .email-secret { margin-left: 0; }
+      .footer-inner { flex-direction: column; gap: 6px; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11px; }
+      .topbar { background: #fff; color: #111; padding: 10px 0; }
+      .topbar p { color: #555; }
+      .brand-mark { box-shadow: none; }
+      .private-badge { color: #555; border-color: #ccc; }
+      .tabs, .toolbar, .rule-note, .copy-mini, .icon-button, .secret-button, .profile-actions, footer, .toast { display: none !important; }
+      main { padding: 12px 0; width: 100%; }
+      .stats { gap: 8px; }
+      .stat, .brand-card, .email-card, .ai-card { box-shadow: none; break-inside: avoid; }
+      .brand-card { margin-bottom: 12px; }
+      .profile-grid { grid-template-columns: repeat(4, 1fr); }
+      .source-details { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#feda75"></stop>
+        <stop offset=".28" stop-color="#fa7e1e"></stop>
+        <stop offset=".55" stop-color="#d62976"></stop>
+        <stop offset=".78" stop-color="#962fbf"></stop>
+        <stop offset="1" stop-color="#4f5bd5"></stop>
+      </linearGradient>
+    </defs>
+    <symbol id="icon-youtube" viewBox="0 0 24 24">
+      <rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0000"></rect>
+      <path d="M10 8.2 16 12l-6 3.8Z" fill="#fff"></path>
+    </symbol>
+    <symbol id="icon-facebook" viewBox="0 0 24 24">
+      <rect width="24" height="24" rx="5" fill="#1877f2"></rect>
+      <path d="M13.4 21v-8h2.8l.4-3h-3.2V8.1c0-.9.3-1.6 1.7-1.6H17V3.8c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5V10H7v3h3v8h3.4Z" fill="#fff"></path>
+    </symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#instagram-gradient)"></rect>
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"></circle>
+      <circle cx="17.4" cy="6.7" r="1.2" fill="#fff"></circle>
+    </symbol>
+    <symbol id="icon-twitter" viewBox="0 0 24 24">
+      <path fill="#000" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path>
+    </symbol>
+    <symbol id="icon-linkedin" viewBox="0 0 24 24">
+      <rect width="24" height="24" rx="4" fill="#0a66c2"></rect>
+      <path d="M4 9h3.4v11H4Zm1.7-5.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8ZM10 9h3v1.6c.8-1.2 2-1.9 3.5-1.9 2.5 0 3.5 1.6 3.5 4.4V20h-3.4v-6.2c0-1.5-.5-2.3-1.7-2.3-1.4 0-2.1 1-2.1 2.8V20H10Z" fill="#fff"></path>
+    </symbol>
+    <symbol id="icon-whatsapp" viewBox="0 0 24 24">
+      <path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"></path>
+      <path fill="#fff" d="M8.7 6.8c.3-.2.7-.1.9.2l1.2 2c.2.3.1.7-.2.9l-.8.7c.7 1.5 1.8 2.6 3.3 3.3l.7-.8c.2-.3.6-.4.9-.2l2 1.2c.3.2.4.6.2.9-.4.8-1.2 1.3-2.1 1.3-3.9 0-7.3-3.4-7.3-7.3 0-.9.5-1.7 1.2-2.2Z"></path>
+    </symbol>
+    <symbol id="icon-threads" viewBox="0 0 24 24">
+      <text x="12" y="18" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#000">@</text>
+    </symbol>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">GNG</div>
+      <div>
+        <h1>Social Media Dashboard</h1>
+        <p>Social accounts &amp; credentials</p>
+      </div>
+      <span class="private-badge">Private · contains passwords</span>
+    </header>
+
+    <nav class="tabs" aria-label="Dashboard views">
+      <button type="button" class="tab active" data-view="social">Social dashboard <span class="tab-count" id="social-count">0</span></button>
+      <button type="button" class="tab" data-view="emails">Email directory <span class="tab-count" id="email-count">0</span></button>
+    </nav>
+
+    <main>
+      <section class="toolbar" aria-label="Dashboard controls">
+        <div class="search-wrap">
+          <input class="search" id="search" type="search" placeholder="Search brand, platform, username or email…" aria-label="Search dashboard">
+        </div>
+        <select class="select" id="brand-filter" aria-label="Filter by brand"></select>
+        <select class="select" id="email-filter" aria-label="Filter by email"></select>
+        <select class="select" id="platform-filter" aria-label="Filter by platform"></select>
+        <button type="button" class="button primary" id="reveal-button">Show passwords</button>
+        <button type="button" class="button" id="refresh-button">Refresh data</button>
+        <button type="button" class="button" id="print-button">Print</button>
+      </section>
+      <div class="sync-status loading" id="sync-status" role="status" aria-live="polite"><span class="sync-dot"></span><span id="sync-text">Checking for latest sheet data…</span></div>
+
+      <section class="stats" id="stats" aria-label="Workbook summary">
+        <div class="stat"><div class="stat-label">Brands</div><div class="stat-value" id="stat-brands">0</div><div class="stat-detail">Including empty rows</div></div>
+        <div class="stat"><div class="stat-label">Listed profiles</div><div class="stat-value" id="stat-profiles">0</div><div class="stat-detail">Across social platforms</div></div>
+        <div class="stat"><div class="stat-label">Unique emails</div><div class="stat-value" id="stat-emails">0</div><div class="stat-detail">Duplicates grouped together</div></div>
+        <div class="stat"><div class="stat-label">Password entries</div><div class="stat-value" id="stat-passwords">0</div><div class="stat-detail">From cells &amp; comments</div></div>
+      </section>
+
+      <div id="view-content"></div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div><strong>Sensitive file:</strong> passwords are masked only visually; anyone with this HTML can inspect them. Store and share it privately.</div>
+        <div id="source-footer"></div>
+      </div>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DATA = {"source":{"file":"GNG Social Media Details.xlsx","socialSheet":"Social Media","aiSheet":"AI Models"},"platforms":[{"id":"youtube","name":"YouTube","icon":"▶","color":"#ef4444"},{"id":"facebook","name":"Facebook","icon":"f","color":"#1877f2"},{"id":"instagram","name":"Instagram","icon":"◎","color":"#d946ef"},{"id":"twitter","name":"Twitter (X)","icon":"𝕏","color":"#0f172a"},{"id":"linkedin","name":"LinkedIn","icon":"in","color":"#0a66c2"},{"id":"whatsapp","name":"WhatsApp","icon":"WA","color":"#16a34a"}],"brands":[{"id":"climovate","number":1,"name":"CLIMOVATE","row":4,"primaryEmail":"climovate@gnggroup.com","primaryEmailSource":"C4","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[{"platform":"youtube","platformName":"YouTube","username":"Climovate","secondary":"","secondaryLabel":"Details","email":"climate.gng@gmail.com","emailType":"explicit-different","emailSource":"D5","url":"https://www.youtube.com/@Climovate","urlSource":"D4","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["D4","D5"]},{"platform":"facebook","platformName":"Facebook","username":"Climovate India","secondary":"","secondaryLabel":"Details","email":"climovate@gnggroup.com","emailType":"explicit-same","emailSource":"E5","url":"https://www.facebook.com/share/19MaDQAiFU/","urlSource":"E4","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["E4","E5"]},{"platform":"instagram","platformName":"Instagram","username":"Climovate.India","secondary":"","secondaryLabel":"Details","email":"climovate@gnggroup.com","emailType":"explicit-same","emailSource":"F5","url":"https://www.instagram.com/climovate.india?stkn=MTgyanR0aWkxMm9uYw==","urlSource":"F4","password":"GNG@987#abcd","passwordSource":"Cell F6","comment":"","commentSource":"","sourceCells":["F4","F5","F6"]},{"platform":"twitter","platformName":"Twitter (X)","username":"Climovate","secondary":"","secondaryLabel":"Details","email":"climovate@gnggroup.com","emailType":"explicit-same","emailSource":"G5","url":"https://www.instagram.com/climovate.india?stkn=MTgyanR0aWkxMm9uYw==","urlSource":"G4","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["G4","G5"]},{"platform":"whatsapp","platformName":"WhatsApp","username":"Climovate.GNG","secondary":"Climovate Channel","secondaryLabel":"Channel","email":"climovate@gnggroup.com","emailType":"inferred","emailSource":"C4 (assumed)","url":"https://whatsapp.com/channel/0029VbDdQEa8F2pCyJcDla3i","urlSource":"I5","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["I4","I5"]}]},{"id":"greenstories","number":2,"name":"GREENSTORIES","row":7,"primaryEmail":"agro123gnggroup@gmail.com","primaryEmailSource":"C7","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[{"platform":"youtube","platformName":"YouTube","username":"getgreenstories3420","secondary":"","secondaryLabel":"Details","email":"agro123gnggroup@gmail.com","emailType":"explicit-same","emailSource":"D8","url":"https://www.youtube.com/@getgreenstories3420","urlSource":"D7","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["D7","D8"]},{"platform":"facebook","platformName":"Facebook","username":"Greenstories India","secondary":"","secondaryLabel":"Details","email":"agro123gnggroup@gmail.com","emailType":"explicit-same","emailSource":"E8","url":"https://www.facebook.com/share/1JmQbTJxqH/","urlSource":"E7","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["E7","E8"]},{"platform":"instagram","platformName":"Instagram","username":"Greenstories.india","secondary":"","secondaryLabel":"Details","email":"agro123gnggroup@gmail.com","emailType":"explicit-same","emailSource":"F8","url":"https://www.instagram.com/thegreenstoriess?bqrl=NzE2eG8wZnNtZmQy","urlSource":"F7","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["F7","F8"]},{"platform":"twitter","platformName":"Twitter (X)","username":"greenstoriesGNG","secondary":"","secondaryLabel":"Details","email":"agro123gnggroup@gmail.com","emailType":"explicit-same","emailSource":"G8","url":"https://x.com/GreenStories12","urlSource":"G7","password":"Greenstories","passwordSource":"Cell G9","comment":"","commentSource":"","sourceCells":["G7","G8","G9"]},{"platform":"whatsapp","platformName":"WhatsApp","username":"","secondary":"GreenStories Channel","secondaryLabel":"Channel","email":"agro123gnggroup@gmail.com","emailType":"inferred","emailSource":"C7 (assumed)","url":"https://whatsapp.com/channel/0029VaTq7rG4Y9li2lAVRi15","urlSource":"I8","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["I8"]}]},{"id":"rotary-spundan","number":3,"name":"ROTARY SPUNDAN","row":10,"primaryEmail":"rotary.spundan@gnggroup.com","primaryEmailSource":"C10","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[{"platform":"youtube","platformName":"YouTube","username":"Rotary.Spundan","secondary":"","secondaryLabel":"Details","email":"gautam.gng@gmail.com","emailType":"explicit-different","emailSource":"D11","url":"https://www.youtube.com/@Rotary.Spundan","urlSource":"D10","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["D10","D11"]},{"platform":"facebook","platformName":"Facebook","username":"RotarySpundan","secondary":"","secondaryLabel":"Details","email":"rotary.spundan@gnggroup.com","emailType":"explicit-same","emailSource":"E11","url":"https://www.facebook.com/share/1FeWS9eddi/","urlSource":"E10","password":"Rotary@spundan","passwordSource":"Cell E12","comment":"","commentSource":"","sourceCells":["E10","E11","E12"]},{"platform":"instagram","platformName":"Instagram","username":"RotarySpundan","secondary":"","secondaryLabel":"Details","email":"rotary.spundan@gnggroup.com","emailType":"explicit-same","emailSource":"F11","url":"https://www.instagram.com/rotaryspundan?stkn=MXhyam0wcXpnY3p4aw==","urlSource":"F10","password":"Rotary Spundan","passwordSource":"Cell F12","comment":"","commentSource":"","sourceCells":["F10","F11","F12"]},{"platform":"twitter","platformName":"Twitter (X)","username":"Rotary Soundan","secondary":"","secondaryLabel":"Details","email":"rotary.spundan@gnggroup.com","emailType":"explicit-same","emailSource":"G11","url":"https://x.com/RotarySpundan","urlSource":"G10","password":"Rotary,spundan","passwordSource":"Cell G12","comment":"","commentSource":"","sourceCells":["G10","G11","G12"]}]},{"id":"mygreenstore","number":4,"name":"MYGREENSTORE","row":13,"primaryEmail":"mygreenstore@gnggroup.com","primaryEmailSource":"C13","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[{"platform":"youtube","platformName":"YouTube","username":"MyGreenStoreIndia","secondary":"","secondaryLabel":"Details","email":"mgs.mygreenstore@gmail.com","emailType":"explicit-different","emailSource":"D14","url":"https://www.youtube.com/channel/UCXPYegAoB8wFFH32JPK8uLg","urlSource":"D13","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["D13","D14"]},{"platform":"facebook","platformName":"Facebook","username":"Mygreenstore India","secondary":"","secondaryLabel":"Details","email":"mygreenstore@gnggroup.com","emailType":"explicit-same","emailSource":"E14","url":"https://www.facebook.com/share/1HEnnGxJMW/","urlSource":"E13","password":"","passwordSource":"","comment":"","commentSource":"","sourceCells":["E13","E14"]},{"platform":"instagram","platformName":"Instagram","username":"MyGreen.Store","secondary":"","secondaryLabel":"Details","email":"mygreenstore@gnggroup.com","emailType":"explicit-same","emailSource":"F14","url":"https://www.instagram.com/mygreen.store?stkn=emNpZzhnaTZwdWQ5","urlSource":"F13","password":"MyGreen@Store","passwordSource":"Cell F15","comment":"","commentSource":"","sourceCells":["F13","F14","F15"]},{"platform":"twitter","platformName":"Twitter (X)","username":"MygreenstoreIND","secondary":"","secondaryLabel":"Details","email":"mygreenstore@gnggroup.com","emailType":"explicit-same","emailSource":"G14","url":"","urlSource":"","password":"Mygreen.store","passwordSource":"Cell G15","comment":"","commentSource":"","sourceCells":["G13","G14","G15"]}]},{"id":"marriage-garden-mp","number":5,"name":"MARRIAGE GARDEN MP","row":16,"primaryEmail":"","primaryEmailSource":"","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[]},{"id":"fertilizer-store-mp","number":6,"name":"FERTILIZER STORE MP","row":19,"primaryEmail":"","primaryEmailSource":"","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[]},{"id":"novantra-lights","number":7,"name":"NOVANTRA LIGHTS","row":22,"primaryEmail":"","primaryEmailSource":"","primaryEmailUrl":"","primaryEmailUrlSource":"","emailPassword":"","emailPasswordSource":"","emailComment":"","profiles":[]}],"aiModels":[{"number":1,"name":"Antigravity","descriptions":["Ai Coding Tool"],"sourceRow":2},{"number":2,"name":"Pomeli","descriptions":["Compain","Social Media Post","Colors Fonts and Writing Style"],"sourceRow":3},{"number":3,"name":"Stitch","descriptions":["Instagram Design in your Brand","Generate the prototype"],"sourceRow":4},{"number":4,"name":"Opal","descriptions":["Automated Reportand Summary Generate","Every morning Collect Report and Generate Summay","Send Mail"],"sourceRow":5},{"number":5,"name":"Flow","descriptions":["Image to Video Genarate"],"sourceRow":6}]};
+    const platformMap = Object.fromEntries(DATA.platforms.map(platform => [platform.id, platform]));
+    const platformOrder = new Map(DATA.platforms.map((platform, index) => [platform.id, index]));
+    const allProfiles = DATA.brands.flatMap(brand => brand.profiles.map(profile => ({...profile, brand: brand.name})));
+    const state = { view: "social", query: "", brand: "all", email: "all", platform: "all", revealAll: false };
+    const searchInput = document.getElementById("search");
+    const brandFilter = document.getElementById("brand-filter");
+    const emailFilter = document.getElementById("email-filter");
+    const platformFilter = document.getElementById("platform-filter");
+    const content = document.getElementById("view-content");
+    let toastTimer;
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[character]));
+    }
+
+    function copyText(value) {
+      const done = () => showToast("Copied to clipboard");
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(done).catch(() => fallbackCopy(value, done));
+      } else {
+        fallbackCopy(value, done);
+      }
+    }
+
+    function fallbackCopy(value, done) {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try { document.execCommand("copy"); done(); }
+      catch (error) { showToast("Select and copy manually"); }
+      textarea.remove();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function fitEmails() {
+      document.querySelectorAll(".fit-email").forEach(element => {
+        if (!element.clientWidth) return;
+        const max = Number(element.dataset.maxFont || 15);
+        const min = Number(element.dataset.minFont || 10);
+        element.style.fontSize = max + "px";
+        if (element.scrollWidth <= element.clientWidth + 1) return;
+        let low = min;
+        let high = max;
+        let best = min;
+        for (let step = 0; step < 10; step++) {
+          const middle = (low + high) / 2;
+          element.style.fontSize = middle + "px";
+          if (element.scrollWidth <= element.clientWidth + 1) {
+            best = middle;
+            low = middle + 0.1;
+          } else {
+            high = middle - 0.1;
+          }
+        }
+        element.style.fontSize = best + "px";
+      });
+    }
+
+    function scheduleFitEmails() {
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(fitEmails);
+      else fitEmails();
+    }
+
+    let emailResizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(emailResizeTimer);
+      emailResizeTimer = setTimeout(fitEmails, 100);
+    });
+
+    function copyButton(value, label = "Copy") {
+      return `<button type="button" class="copy-mini" data-copy="${esc(value)}" aria-label="${esc(label)}">${esc(label)}</button>`;
+    }
+
+    function iconCopyButton(value, label) {
+      return `<button type="button" class="icon-button" data-copy="${esc(value)}" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>`;
+    }
+
+    function platformIcon(platform) {
+      return `<svg class="platform-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-${esc(platform.id)}"></use></svg>`;
+    }
+
+    function emailTypeBadge(type) {
+      if (type === "explicit-same") return '<span class="badge confirmed" title="This login ID is explicitly written below the platform">ID confirmed</span>';
+      if (type === "explicit-different") return '<span class="badge separate" title="A separate login ID is explicitly written below the platform">Separate ID</span>';
+      return '<span class="badge assumed" title="No separate ID was listed; the brand primary email is assumed">Email assumed</span>';
+    }
+
+    function secretBlock(value, label, source) {
+      if (!value) {
+        return `<div class="missing-password"><span>Password</span><span>Not listed</span></div>`;
+      }
+      const visible = state.revealAll;
+      return `<div class="secret-line" title="${esc(source || "Password from source")}">
+        <span class="field-label">${esc(label)}</span>
+        <div class="secret-row">
+          <code class="secret-value" data-secret="${esc(value)}" data-visible="${visible}">${visible ? esc(value) : "••••••••••"}</code>
+          <button type="button" class="secret-button" data-action="toggle-secret">${visible ? "Hide" : "Show"}</button>
+          <button type="button" class="secret-button" data-copy="${esc(value)}">Copy</button>
+        </div>
+      </div>`;
+    }
+
+    function linkWarning(profile) {
+      if (!profile.url || !/^https?:/i.test(profile.url)) return "";
+      const expected = {
+        youtube: ["youtube.com", "youtu.be"],
+        facebook: ["facebook.com", "fb.com"],
+        instagram: ["instagram.com"],
+        threads: ["threads.net"],
+        twitter: ["x.com", "twitter.com"],
+        linkedin: ["linkedin.com"],
+        whatsapp: ["whatsapp.com", "wa.me"]
+      }[profile.platform] || [];
+      try {
+        const host = new URL(profile.url).hostname.replace(/^www\./, "");
+        if (!expected.some(domain => host === domain || host.endsWith("." + domain))) {
+          return `<div class="link-warning"><strong>Check source link:</strong> this ${esc(profile.platformName)} row opens ${esc(host)}.</div>`;
+        }
+      } catch (error) {
+        return '<div class="link-warning">This hyperlink could not be parsed. Check the source cell.</div>';
+      }
+      return "";
+    }
+
+    function profileCard(profile) {
+      const platform = platformMap[profile.platform];
+      const displayName = profile.username || profile.secondary || "Listed profile";
+      const nameLabel = profile.username ? "Username" : (profile.secondary ? profile.secondaryLabel : "Profile");
+      const showSecondary = profile.username && profile.secondary;
+      const linkedName = profile.url ? `<a class="username username-link" href="${esc(profile.url)}" target="_blank" rel="noopener noreferrer nofollow" title="Open ${esc(profile.platformName)} in a new tab">${esc(displayName)}<svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path></svg></a>` : `<span class="username">${esc(displayName)}</span>`;
+      return `<article class="profile-card platform-${esc(profile.platform)}">
+        <div class="profile-top">
+          <span class="platform-icon" style="--platform-color:${esc(platform.color)}" aria-hidden="true">${platformIcon(platform)}</span>
+          <span class="platform-name">${esc(platform.name)}</span>
+          ${emailTypeBadge(profile.emailType)}
+        </div>
+        <div class="profile-identity">
+          <span class="field-label">${esc(nameLabel)}</span>
+          <div class="username-line">${linkedName}${profile.url ? iconCopyButton(profile.url, "Copy profile link") : ""}</div>
+          ${showSecondary ? `<div class="secondary">${esc(profile.secondaryLabel)}: ${esc(profile.secondary)}</div>` : ""}
+        </div>
+        ${secretBlock(profile.password, "Password", profile.passwordSource)}
+        ${linkWarning(profile)}
+      </article>`;
+    }
+
+    function groupProfiles(profiles) {
+      const groups = new Map();
+      profiles.forEach(profile => {
+        const key = (profile.email || "not-listed").toLowerCase();
+        if (!groups.has(key)) groups.set(key, { email: profile.email, profiles: [] });
+        groups.get(key).profiles.push(profile);
+      });
+      return [...groups.values()];
+    }
+
+    function emailGroup(brand, group) {
+      const isPrimary = group.email && group.email.toLowerCase() === brand.primaryEmail.toLowerCase();
+      const email = group.email || "Not listed";
+      return `<section class="email-group">
+        <div class="email-group-header">
+          <span class="email-symbol" aria-hidden="true">@</span>
+          <div class="email-group-main">
+            <div class="email-group-title"><span class="email-text fit-email" data-max-font="16" data-min-font="10" title="${esc(email)}">${esc(email)}</span>${group.email ? iconCopyButton(group.email, "Copy email") : ""}</div>
+          </div>
+          <span class="badge ${isPrimary ? "primary-email" : "separate-email"}">${isPrimary ? "Primary" : "Separate"}</span>
+        </div>
+        <div class="profile-grid">${group.profiles.map(profileCard).join("")}</div>
+      </section>`;
+    }
+
+    function brandSearchText(brand) {
+      return [
+        brand.name,
+        brand.primaryEmail,
+        brand.emailComment,
+        ...brand.profiles.flatMap(profile => [profile.platformName, profile.username, profile.secondary, profile.email, profile.url, profile.comment])
+      ].join(" ").toLowerCase();
+    }
+
+    function brandCard(brand, profiles) {
+      const listedPlatforms = new Set(brand.profiles.map(profile => profile.platform));
+      const emptyPlatforms = DATA.platforms.filter(platform => !listedPlatforms.has(platform.id));
+      const brandTone = ((brand.number - 1) % 7) + 1;
+      const sortedProfiles = [...profiles].sort((a, b) => a.email.localeCompare(b.email) || platformOrder.get(a.platform) - platformOrder.get(b.platform));
+      const emailGroups = groupProfiles(sortedProfiles);
+      return `<article class="brand-card brand-tone-${brandTone}">
+        <header class="brand-header">
+          <span class="brand-number">${esc(brand.number)}</span>
+          <div class="brand-heading"><h2>${esc(brand.name)}</h2></div>
+          <div class="brand-primary">
+            <span class="brand-primary-label">Primary email</span>
+            ${brand.primaryEmail ? `<span class="email-line">${brand.primaryEmailUrl ? `<a class="email-text fit-email" data-max-font="15" data-min-font="10" title="${esc(brand.primaryEmail)}" href="${esc(brand.primaryEmailUrl)}">${esc(brand.primaryEmail)}</a>` : `<span class="email-text fit-email" data-max-font="15" data-min-font="10" title="${esc(brand.primaryEmail)}">${esc(brand.primaryEmail)}</span>`}${copyButton(brand.primaryEmail, "Copy")}</span>` : '<span class="email-text">Not listed</span>'}
+          </div>
+        </header>
+        ${brand.profiles.length ? `<div class="brand-body">
+          ${emailGroups.map(group => emailGroup(brand, group)).join("")}
+          ${state.platform === "all" && emptyPlatforms.length ? `<div class="empty-platforms"><strong>Not listed:</strong> ${emptyPlatforms.map(platform => esc(platform.name)).join(", ")}</div>` : ""}
+        </div>` : `<div class="empty-brand"><strong>No social details listed</strong></div>`}
+      </article>`;
+    }
+
+    function renderSocial() {
+      const query = state.query.trim().toLowerCase();
+      let brands = DATA.brands.filter(brand => state.brand === "all" || brand.id === state.brand);
+      if (query) brands = brands.filter(brand => brandSearchText(brand).includes(query));
+      const cards = [];
+      brands.forEach(brand => {
+        const profiles = brand.profiles.filter(profile =>
+          (state.platform === "all" || profile.platform === state.platform) &&
+          (state.email === "all" || profile.email === state.email)
+        );
+        if ((state.platform !== "all" || state.email !== "all") && profiles.length === 0) return;
+        cards.push(brandCard(brand, profiles));
+      });
+      return cards.join("") || `<div class="empty-state"><h3>No matching details</h3><p>Try another search or clear the filters.</p><button type="button" class="button" data-action="clear-filters">Clear filters</button></div>`;
+    }
+
+    function buildEmailDirectory() {
+      const directory = new Map();
+      DATA.brands.forEach(brand => {
+        brand.profiles.forEach(profile => {
+          if (!profile.email) return;
+          const key = profile.email.toLowerCase();
+          if (!directory.has(key)) directory.set(key, { email: profile.email, usages: [], primary: false, tone: 0, url: "", password: "", passwordSource: "", comment: "" });
+          const entry = directory.get(key);
+          if (!entry.tone) entry.tone = ((brand.number - 1) % 7) + 1;
+          entry.usages.push({ brand: brand.name, platform: profile.platform, platformName: profile.platformName, emailType: profile.emailType });
+          if (key === brand.primaryEmail.toLowerCase()) {
+            entry.primary = true;
+            if (brand.primaryEmailUrl) entry.url = brand.primaryEmailUrl;
+            if (brand.emailPassword) {
+              entry.password = brand.emailPassword;
+              entry.passwordSource = brand.emailPasswordSource;
+              entry.comment = brand.emailComment;
+            }
+          }
+        });
+      });
+      return [...directory.values()].sort((a, b) => a.email.localeCompare(b.email));
+    }
+
+    const emailDirectory = buildEmailDirectory();
+
+    function renderEmails() {
+      const query = state.query.trim().toLowerCase();
+      const entries = emailDirectory.filter(entry => [entry.email, ...entry.usages.flatMap(usage => [usage.brand, usage.platformName])].join(" ").toLowerCase().includes(query));
+      return `<div class="section-heading"><div><h2>Email directory</h2></div></div>
+        <div class="email-directory">${entries.map(entry => `<article class="email-card brand-tone-${entry.tone || 7}">
+          <div class="email-card-head">
+            <span class="email-symbol" aria-hidden="true">@</span>
+            <div class="email-card-main">
+              <a class="email-text fit-email" data-max-font="17" data-min-font="10" title="${esc(entry.email)}" href="${esc(entry.url || ("mailto:" + entry.email))}">${esc(entry.email)}</a>
+              <div class="email-card-meta"><span class="badge ${entry.primary ? "primary-email" : "separate-email"}">${entry.primary ? "Primary" : "Separate"}</span>${copyButton(entry.email, "Copy email")}</div>
+            </div>
+          </div>
+          <div class="usage-list">${entry.usages.map(usage => `<span class="usage-chip" title="${esc(usage.emailType === "inferred" ? "Email assumed from brand" : "Email explicitly listed")}"><span class="usage-dot" style="--platform-color:${esc(platformMap[usage.platform].color)}"></span><strong>${esc(usage.brand)}</strong> · ${esc(usage.platformName)}${usage.emailType === "inferred" ? " · assumed" : ""}</span>`).join("")}</div>
+        </article>`).join("") || `<div class="empty-state"><h3>No matching email</h3><p>Try a different search.</p></div>`}</div>`;
+    }
+
+    function updateRevealButton() {
+      document.getElementById("reveal-button").textContent = state.revealAll ? "Hide all passwords" : "Show passwords";
+    }
+
+    function renderView() {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === state.view));
+      const social = state.view === "social";
+      document.getElementById("stats").hidden = !social;
+      brandFilter.hidden = !social;
+      emailFilter.hidden = !social;
+      platformFilter.hidden = !social;
+      document.getElementById("reveal-button").hidden = false;
+      searchInput.placeholder = social ? "Search brand, platform, username or email…" : "Search email, brand or platform…";
+      content.innerHTML = social ? renderSocial() : renderEmails();
+      updateRevealButton();
+      scheduleFitEmails();
+    }
+
+    const LIVE_SHEET_ID = "1iU2E11L9ZyBWxlPjTK0J1uM78L8va1TD";
+    const LIVE_WORKBOOK_URLS = [
+      "https://drive.usercontent.google.com/download?id=" + LIVE_SHEET_ID + "&export=download&authuser=0",
+      "https://drive.google.com/uc?export=download&id=" + LIVE_SHEET_ID,
+      "https://docs.google.com/spreadsheets/d/" + LIVE_SHEET_ID + "/export?format=xlsx"
+    ];
+    const PLATFORM_LIBRARY = [
+      { id: "youtube", name: "YouTube", color: "#ef4444" },
+      { id: "facebook", name: "Facebook", color: "#1877f2" },
+      { id: "instagram", name: "Instagram", color: "#d946ef" },
+      { id: "threads", name: "Threads", color: "#111827" },
+      { id: "twitter", name: "Twitter (X)", color: "#0f172a" },
+      { id: "linkedin", name: "LinkedIn", color: "#0a66c2" },
+      { id: "whatsapp", name: "WhatsApp", color: "#16a34a" }
+    ];
+    let liveLoading = false;
+    let liveRetryTimer;
+
+    function setSyncStatus(message, type) {
+      const status = document.getElementById("sync-status");
+      status.className = "sync-status " + type;
+      document.getElementById("sync-text").textContent = message;
+    }
+
+    function liveNormalizePath(path) {
+      const parts = [];
+      path.split("/").forEach(part => {
+        if (!part || part === ".") return;
+        if (part === "..") parts.pop();
+        else parts.push(part);
+      });
+      return parts.join("/");
+    }
+
+    function liveJoinPath(base, target) {
+      return liveNormalizePath(target.startsWith("/") ? target.slice(1) : base + "/" + target);
+    }
+
+    function liveChildren(element, name) {
+      return element ? [...element.childNodes].filter(node => node.nodeType === 1 && node.localName === name) : [];
+    }
+
+    function liveDescendants(element, name) {
+      return element ? [...element.getElementsByTagName("*")].filter(node => node.localName === name) : [];
+    }
+
+    function liveParseXML(text) {
+      const documentXML = new DOMParser().parseFromString(text, "application/xml");
+      if (documentXML.getElementsByTagName("parsererror").length) throw new Error("Workbook XML could not be parsed");
+      return documentXML;
+    }
+
+    async function unzipLiveWorkbook(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      let end = -1;
+      for (let index = bytes.length - 22; index >= Math.max(0, bytes.length - 65557); index--) {
+        if (view.getUint32(index, true) === 0x06054b50) { end = index; break; }
+      }
+      if (end < 0) throw new Error("The downloaded file is not a valid XLSX workbook");
+      const entryCount = view.getUint16(end + 10, true);
+      let offset = view.getUint32(end + 16, true);
+      const entries = {};
+      const decoder = new TextDecoder("utf-8");
+
+      for (let index = 0; index < entryCount; index++) {
+        if (view.getUint32(offset, true) !== 0x02014b50) throw new Error("Invalid XLSX directory");
+        const nameLength = view.getUint16(offset + 28, true);
+        const extraLength = view.getUint16(offset + 30, true);
+        const commentLength = view.getUint16(offset + 32, true);
+        const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
+        entries[name] = {
+          method: view.getUint16(offset + 10, true),
+          compressedSize: view.getUint32(offset + 20, true),
+          localOffset: view.getUint32(offset + 42, true)
+        };
+        offset += 46 + nameLength + extraLength + commentLength;
+      }
+
+      const files = {};
+      for (const [name, entry] of Object.entries(entries)) {
+        if (!name.endsWith(".xml") && !name.endsWith(".rels")) continue;
+        if (view.getUint32(entry.localOffset, true) !== 0x04034b50) throw new Error("Invalid XLSX local file header");
+        const nameLength = view.getUint16(entry.localOffset + 26, true);
+        const extraLength = view.getUint16(entry.localOffset + 28, true);
+        const start = entry.localOffset + 30 + nameLength + extraLength;
+        const compressed = bytes.subarray(start, start + entry.compressedSize);
+        let content;
+        if (entry.method === 0) {
+          content = compressed;
+        } else if (entry.method === 8) {
+          if (typeof DecompressionStream === "undefined") throw new Error("This browser does not support XLSX decompression");
+          const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          content = new Uint8Array(await new Response(stream).arrayBuffer());
+        } else {
+          throw new Error("Unsupported XLSX compression method");
+        }
+        files[name] = decoder.decode(content);
+      }
+      return files;
+    }
+
+    function readLiveWorkbook(files) {
+      const shared = [];
+      if (files["xl/sharedStrings.xml"]) {
+        const sharedDocument = liveParseXML(files["xl/sharedStrings.xml"]);
+        liveChildren(sharedDocument.documentElement, "si").forEach(item => shared.push(item.textContent || ""));
+      }
+
+      const workbook = liveParseXML(files["xl/workbook.xml"]);
+      const workbookRels = liveParseXML(files["xl/_rels/workbook.xml.rels"]);
+      const targets = {};
+      liveChildren(workbookRels.documentElement, "Relationship").forEach(rel => { targets[rel.getAttribute("Id")] = rel.getAttribute("Target"); });
+      const sheetsNode = liveDescendants(workbook, "sheets")[0];
+      const sheets = {};
+
+      liveChildren(sheetsNode, "sheet").forEach(sheet => {
+        const name = sheet.getAttribute("name");
+        const relationId = sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") || sheet.getAttribute("r:id");
+        const sheetPath = liveJoinPath("xl", targets[relationId]);
+        const root = liveParseXML(files[sheetPath]);
+        const directory = sheetPath.split("/").slice(0, -1).join("/");
+        const fileName = sheetPath.split("/").pop();
+        const relPath = directory + "/_rels/" + fileName + ".rels";
+        const rels = {};
+        if (files[relPath]) {
+          liveChildren(liveParseXML(files[relPath]).documentElement, "Relationship").forEach(rel => { rels[rel.getAttribute("Id")] = rel; });
+        }
+
+        const comments = {};
+        Object.values(rels).forEach(rel => {
+          if (!(rel.getAttribute("Type") || "").endsWith("/comments")) return;
+          const commentsPath = liveJoinPath(directory, rel.getAttribute("Target"));
+          if (!files[commentsPath]) return;
+          const commentsDocument = liveParseXML(files[commentsPath]);
+          const commentList = liveDescendants(commentsDocument, "commentList")[0];
+          liveChildren(commentList, "comment").forEach(comment => {
+            const textNode = liveChildren(comment, "text")[0];
+            comments[comment.getAttribute("ref")] = textNode ? textNode.textContent || "" : "";
+          });
+        });
+
+        const hyperlinks = {};
+        const hyperlinkNodes = liveDescendants(root, "hyperlinks")[0];
+        liveChildren(hyperlinkNodes, "hyperlink").forEach(link => {
+          const relationId = link.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") || link.getAttribute("r:id");
+          const rel = rels[relationId];
+          hyperlinks[link.getAttribute("ref")] = (rel && rel.getAttribute("Target")) || link.getAttribute("location") || "";
+        });
+
+        const cells = {};
+        liveDescendants(root, "c").forEach(cell => {
+          const type = cell.getAttribute("t");
+          const valueNode = liveChildren(cell, "v")[0];
+          const inlineNode = liveChildren(cell, "is")[0];
+          let value = "";
+          if (type === "inlineStr") value = inlineNode ? inlineNode.textContent || "" : "";
+          else if (valueNode) value = type === "s" ? shared[Number(valueNode.textContent)] || "" : valueNode.textContent || "";
+          cells[cell.getAttribute("r")] = value;
+        });
+        sheets[name] = { cells, links: hyperlinks, comments };
+      });
+      return sheets;
+    }
+
+    function liveClean(value) { return String(value || "").replace(/\xa0/g, " ").trim(); }
+    function liveIsEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(liveClean(value)); }
+    function liveIsNumber(value) { return liveClean(value) !== "" && Number.isFinite(Number(liveClean(value))); }
+
+    function buildLiveData(sheets) {
+      const social = sheets["Social Media"];
+      if (!social) throw new Error("Social Media sheet was not found");
+      const { cells, links, comments } = social;
+      const aliases = {
+        youtube: "youtube", facebook: "facebook", instagram: "instagram", threads: "threads",
+        twitter: "twitter", twitterx: "twitter", x: "twitter", linkdin: "linkedin",
+        linkedin: "linkedin", whatsapp: "whatsapp"
+      };
+      const platformColumns = {};
+      Object.entries(cells).forEach(([ref, value]) => {
+        const match = /^([A-Z]+)2$/.exec(ref);
+        if (!match) return;
+        const normalized = liveClean(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
+        if (aliases[normalized]) platformColumns[aliases[normalized]] = match[1];
+      });
+      const availablePlatforms = PLATFORM_LIBRARY.filter(platform => platformColumns[platform.id]);
+      const brandRows = Object.keys(cells).filter(ref => /^A\d+$/.test(ref) && liveIsNumber(cells[ref]) && liveClean(cells["B" + ref.slice(1)])).map(ref => Number(ref.slice(1))).sort((a, b) => a - b);
+      const brands = brandRows.map((row, brandIndex) => {
+        const name = liveClean(cells["B" + row]);
+        const primaryEmail = liveClean(cells["C" + row]).toLowerCase();
+        const emailComment = "";
+        const profiles = [];
+        availablePlatforms.forEach(platform => {
+          const column = platformColumns[platform.id];
+          const usernameRef = column + row;
+          const secondRef = column + (row + 1);
+          const thirdRef = column + (row + 2);
+          const username = liveClean(cells[usernameRef]);
+          const secondValue = liveClean(cells[secondRef]);
+          const thirdValue = liveClean(cells[thirdRef]);
+          const url = links[usernameRef] || links[secondRef] || "";
+          const comment = "";
+          if (![username, secondValue, thirdValue, url].some(Boolean)) return;
+
+          const explicitEmail = liveIsEmail(secondValue);
+          const email = explicitEmail ? secondValue.toLowerCase() : primaryEmail;
+          const emailType = explicitEmail ? (email === primaryEmail ? "explicit-same" : "explicit-different") : (primaryEmail ? "inferred" : "none");
+          const cellPassword = thirdValue && thirdValue.toLowerCase() !== "password" ? thirdValue : "";
+          const passwordSources = [];
+          if (cellPassword) passwordSources.push("Cell " + thirdRef);
+          profiles.push({
+            platform: platform.id,
+            platformName: platform.name,
+            username,
+            secondary: explicitEmail ? "" : secondValue,
+            secondaryLabel: platform.id === "whatsapp" ? "Channel" : "Details",
+            email,
+            emailType,
+            emailSource: explicitEmail ? secondRef : (primaryEmail ? "C" + row + " (assumed)" : "Not listed"),
+            url,
+            urlSource: links[usernameRef] ? usernameRef : (links[secondRef] ? secondRef : ""),
+            password: cellPassword,
+            passwordSource: passwordSources.join(" + "),
+            comment: "",
+            commentSource: "",
+            sourceCells: [usernameRef, secondRef, thirdRef]
+          });
+        });
+        return {
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+          number: Number(cells["A" + row]) || brandIndex + 1,
+          name,
+          row,
+          primaryEmail,
+          primaryEmailSource: primaryEmail ? "C" + row : "",
+          primaryEmailUrl: links["C" + row] || "",
+          primaryEmailUrlSource: links["C" + row] ? "C" + row : "",
+          emailPassword: "",
+          emailPasswordSource: "",
+          emailComment,
+          profiles
+        };
+      });
+      return {
+        source: { file: "GNG Social Media Details.xlsx", socialSheet: "Social Media", aiSheet: "AI Models" },
+        platforms: availablePlatforms,
+        brands
+      };
+    }
+
+    function preserveSnapshotLinks(liveData) {
+      const previousBrands = new Map(DATA.brands.map(brand => [brand.name.toLowerCase(), brand]));
+      liveData.brands.forEach(brand => {
+        const previousBrand = previousBrands.get(brand.name.toLowerCase());
+        brand.primaryEmailUrl = previousBrand ? previousBrand.primaryEmailUrl : "";
+        brand.profiles.forEach(profile => {
+          const previous = previousBrand ? previousBrand.profiles.find(item => item.platform === profile.platform) : null;
+          profile.url = previous ? previous.url : "";
+          profile.urlSource = previous ? previous.urlSource : "";
+        });
+      });
+      return liveData;
+    }
+
+    function jsonpHeader(column) {
+      const label = String(column.label || "").toLowerCase();
+      if (column.id === "A") return "No.";
+      if (column.id === "B") return "Name";
+      if (column.id === "C") return "Email";
+      if (label.includes("youtube")) return "Youtube";
+      if (label.includes("facebook")) return "Facebook";
+      if (label.includes("instagram")) return "Instagram";
+      if (label.includes("threads")) return "Threads";
+      if (label.includes("twitter")) return "Twitter ( X )";
+      if (label.includes("linkdin") || label.includes("linkedin")) return "LinkedIn";
+      if (label.includes("whatsapp")) return "Whatsapp";
+      return column.label || "";
+    }
+
+    function loadLiveValuesWithJSONP() {
+      return new Promise((resolve, reject) => {
+        const callbackName = "gngLiveJsonpCallback";
+        const script = document.createElement("script");
+        const previousGoogle = window.google;
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (error) { window[callbackName] = undefined; }
+          if (previousGoogle) window.google = previousGoogle;
+          else { try { delete window.google; } catch (error) { window.google = undefined; } }
+        };
+        const finish = (error, value) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (error) reject(error); else resolve(value);
+        };
+        const timer = setTimeout(() => finish(new Error("Live values request timed out")), 12000);
+        window[callbackName] = payload => {
+          try {
+            if (!payload || payload.status === "error" || !payload.table) throw new Error("Live values were not returned");
+            const columns = payload.table.cols;
+            const rows = payload.table.rows || [];
+            const cells = {};
+            columns.forEach(column => { cells[column.id + "2"] = jsonpHeader(column); });
+            const rowValues = row => columns.map((column, index) => {
+              const cell = row && row.c ? row.c[index] : null;
+              return cell && cell.v !== null && cell.v !== undefined ? cell.v : "";
+            });
+            const writeRow = (values, rowNumber) => {
+              columns.forEach((column, index) => { cells[column.id + rowNumber] = values[index]; });
+            };
+            let targetRow = 4;
+            let index = 0;
+            while (index < rows.length) {
+              const values = rowValues(rows[index]);
+              if (!liveIsNumber(values[0]) || !liveClean(values[1])) { index++; continue; }
+              writeRow(values, targetRow);
+              let consumed = 1;
+              const idValues = rows[index + 1] ? rowValues(rows[index + 1]) : null;
+              if (idValues && liveClean(idValues[2]).toLowerCase() === "id") {
+                writeRow(idValues, targetRow + 1);
+                consumed = 2;
+                const passwordValues = rows[index + 2] ? rowValues(rows[index + 2]) : null;
+                if (passwordValues && liveClean(passwordValues[2]).toLowerCase() === "password") {
+                  writeRow(passwordValues, targetRow + 2);
+                  consumed = 3;
+                }
+              }
+              targetRow += 3;
+              index += consumed;
+            }
+            const liveData = buildLiveData({ "Social Media": { cells, links: {}, comments: {} } });
+            resolve(preserveSnapshotLinks(liveData));
+            settled = true;
+            cleanup();
+          } catch (error) {
+            finish(error);
+          }
+        };
+        window.google = window.google || {};
+        window.google.visualization = window.google.visualization || {};
+        window.google.visualization.Query = window.google.visualization.Query || {};
+        window.google.visualization.Query.setResponse = payload => window[callbackName](payload);
+        script.onerror = () => finish(new Error("Live values could not be loaded"));
+        script.src = "https://docs.google.com/spreadsheets/d/" + LIVE_SHEET_ID + "/gviz/tq?_=" + Date.now() + "&tqx=out:json;responseHandler=" + callbackName + "&sheet=Social%20Media";
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchLiveWorkbook(url) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store", redirect: "follow", signal: controller.signal });
+        if (!response.ok) throw new Error("Sheet download failed");
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength < 100 || buffer.byteLength > 10485760) throw new Error("Unexpected workbook size");
+        const files = await unzipLiveWorkbook(buffer);
+        const data = buildLiveData(readLiveWorkbook(files));
+        if (!data.brands.length) throw new Error("No brand rows found");
+        return { data, modified: response.headers.get("Last-Modified") };
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function applyLiveData(liveData) {
+      DATA.source = liveData.source;
+      DATA.platforms = liveData.platforms;
+      DATA.brands = liveData.brands;
+      Object.keys(platformMap).forEach(key => delete platformMap[key]);
+      Object.assign(platformMap, Object.fromEntries(DATA.platforms.map(platform => [platform.id, platform])));
+      platformOrder.clear();
+      DATA.platforms.forEach((platform, index) => platformOrder.set(platform.id, index));
+      allProfiles.splice(0, allProfiles.length, ...DATA.brands.flatMap(brand => brand.profiles.map(profile => ({...profile, brand: brand.name}))));
+      const latestDirectory = buildEmailDirectory();
+      emailDirectory.splice(0, emailDirectory.length, ...latestDirectory);
+      state.brand = "all";
+      state.email = "all";
+      state.platform = "all";
+      populateFilters();
+      updateSummary();
+      renderView();
+    }
+
+    async function loadLiveData() {
+      if (liveLoading) return;
+      liveLoading = true;
+      clearTimeout(liveRetryTimer);
+      const refreshButton = document.getElementById("refresh-button");
+      refreshButton.disabled = true;
+      refreshButton.textContent = "Refreshing…";
+      setSyncStatus("Fetching latest sheet data…", "loading");
+      let lastError;
+      try {
+        if (typeof DecompressionStream !== "undefined") {
+          for (const url of LIVE_WORKBOOK_URLS) {
+            try {
+              const result = await fetchLiveWorkbook(url);
+              applyLiveData(result.data);
+              const modifiedDate = result.modified ? new Date(result.modified) : new Date();
+              const timeText = Number.isNaN(modifiedDate.getTime()) ? new Date().toLocaleString() : modifiedDate.toLocaleString();
+              setSyncStatus("Live data updated · " + timeText, "success");
+              return;
+            } catch (error) {
+              lastError = error;
+            }
+          }
+        }
+        const liveValues = await loadLiveValuesWithJSONP();
+        applyLiveData(liveValues);
+        setSyncStatus("Live values updated · saved links retained", "success");
+      } catch (error) {
+        lastError = error || lastError;
+        console.warn("Live refresh could not complete; saved data remains available.", lastError);
+        setSyncStatus("Saved data loaded · Refresh to retry", "offline");
+        liveRetryTimer = setTimeout(loadLiveData, 60000);
+      } finally {
+        liveLoading = false;
+        refreshButton.disabled = false;
+        refreshButton.textContent = "Refresh data";
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+      state.view = tab.dataset.view;
+      state.query = "";
+      searchInput.value = "";
+      renderView();
+    }));
+
+    searchInput.addEventListener("input", () => { state.query = searchInput.value; renderView(); });
+    brandFilter.addEventListener("change", () => { state.brand = brandFilter.value; renderView(); });
+    emailFilter.addEventListener("change", () => { state.email = emailFilter.value; renderView(); });
+    platformFilter.addEventListener("change", () => { state.platform = platformFilter.value; renderView(); });
+    document.getElementById("reveal-button").addEventListener("click", () => { state.revealAll = !state.revealAll; renderView(); });
+    document.getElementById("print-button").addEventListener("click", () => window.print());
+    document.getElementById("refresh-button").addEventListener("click", loadLiveData);
+    window.addEventListener("online", loadLiveData);
+
+    document.addEventListener("click", event => {
+      const copyTarget = event.target.closest("[data-copy]");
+      if (copyTarget) { copyText(copyTarget.dataset.copy); return; }
+      const actionTarget = event.target.closest("[data-action]");
+      if (!actionTarget) return;
+      if (actionTarget.dataset.action === "toggle-secret") {
+        const secret = actionTarget.closest(".secret-line").querySelector(".secret-value");
+        const show = secret.dataset.visible !== "true";
+        secret.dataset.visible = String(show);
+        secret.textContent = show ? secret.dataset.secret : "••••••••••";
+        actionTarget.textContent = show ? "Hide" : "Show";
+      }
+      if (actionTarget.dataset.action === "clear-filters") {
+        state.query = "";
+        state.brand = "all";
+        state.email = "all";
+        state.platform = "all";
+        searchInput.value = "";
+        brandFilter.value = "all";
+        emailFilter.value = "all";
+        platformFilter.value = "all";
+        renderView();
+      }
+    });
+
+    function populateFilters() {
+      brandFilter.innerHTML = '<option value="all">All brands</option>' + DATA.brands.map(brand => `<option value="${esc(brand.id)}">${esc(brand.name)}</option>`).join("");
+      emailFilter.innerHTML = '<option value="all">All emails</option>' + emailDirectory.map(entry => `<option value="${esc(entry.email)}">${esc(entry.email)}</option>`).join("");
+      platformFilter.innerHTML = '<option value="all">All platforms</option>' + DATA.platforms.map(platform => `<option value="${esc(platform.id)}">${esc(platform.name)}</option>`).join("");
+      brandFilter.value = state.brand;
+      emailFilter.value = state.email;
+      platformFilter.value = state.platform;
+    }
+
+    function updateSummary() {
+      const passwordCount = allProfiles.filter(profile => profile.password).length + DATA.brands.filter(brand => brand.emailPassword).length;
+      document.getElementById("social-count").textContent = DATA.brands.length;
+      document.getElementById("email-count").textContent = emailDirectory.length;
+      document.getElementById("stat-brands").textContent = DATA.brands.length;
+      document.getElementById("stat-profiles").textContent = allProfiles.length;
+      document.getElementById("stat-emails").textContent = emailDirectory.length;
+      document.getElementById("stat-passwords").textContent = passwordCount;
+      document.getElementById("source-footer").textContent = `Source: ${DATA.source.file} · Live sync + saved snapshot`;
+    }
+
+    populateFilters();
+    updateSummary();
+    renderView();
+    loadLiveData();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6adaeed9970d04b',t:'MTc5NzQyNDA1OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6adaeed9970d04b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
